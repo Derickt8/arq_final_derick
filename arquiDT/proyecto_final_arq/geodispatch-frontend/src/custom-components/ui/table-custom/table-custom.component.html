@@ -1,0 +1,75 @@
+<div class="overflow-x-auto w-full">
+<table
+    class="w-full bg-transparent"
+    mat-table
+    matSort
+    [dataSource]="dataSource"
+    [trackBy]="trackByFn"
+    #tableCustom
+>
+    <!-- Definir columnas dinámicamente -->
+    <ng-container *ngFor="let column of columnDefs" [matColumnDef]="column.field">
+        <th
+            mat-header-cell
+            mat-sort-header
+            class="text-center"
+            *matHeaderCellDef
+        >
+            {{ column.header }}
+        </th>
+        <td
+            mat-cell
+            *matCellDef="let element"
+        >
+            <ng-container *ngIf="column.cellRenderer">
+                <ng-template #cellTemplate let-data="data">
+          <div class="flex items-center gap-3 text-left">
+            <mat-icon *ngIf="data.svgIcon" [svgIcon]="data.svgIcon" [class]="data.iconClass || 'w-8 h-8 text-gray-500 dark:text-gray-400'"></mat-icon>
+            <span
+                [class]="data.class"
+                [ngClass]="data.ngClass">
+                <span class="leading-relaxed whitespace-nowrap">
+                  {{data.text}}
+                </span>
+              </span>
+          </div>
+                </ng-template>
+                <ng-container
+                    *ngTemplateOutlet="cellTemplate; context: { data: column.cellRenderer(element) }"></ng-container>
+            </ng-container>
+            <ng-container *ngIf="!column.cellRenderer">
+                {{ getNestedPropertyCustom(element, column.field) }}
+            </ng-container>
+        </td>
+    </ng-container>
+
+    <!-- Columna de acciones -->
+    <ng-container matColumnDef="actions">
+        <th mat-header-cell class="text-center" *matHeaderCellDef> Acciones</th>
+        <td mat-cell class="text-center" *matCellDef="let row">
+            <ng-container *ngFor="let action of row.actions">
+                <button mat-icon-button
+                        (click)="action.action()"
+                        title="{{ action.label }}">
+                    <mat-icon
+                        [class]="action.class"
+                        [svgIcon]="action.svgIcon">
+                        {{ action.icon }}
+                    </mat-icon>
+                </button>
+            </ng-container>
+        </td>
+    </ng-container>
+
+    <!-- Filas de la tabla -->
+    <tr
+        mat-header-row
+        *matHeaderRowDef="displayedColumns"
+    ></tr>
+    <tr
+        class="order-row h-16"
+        mat-row
+        *matRowDef="let row; columns: displayedColumns;"
+    ></tr>
+</table>
+</div>

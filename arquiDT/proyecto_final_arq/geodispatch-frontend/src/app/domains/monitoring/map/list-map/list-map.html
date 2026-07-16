@@ -1,0 +1,232 @@
+<div class="p-6 sm:p-10 flex flex-col gap-6 w-full h-full min-h-0 animate-fadeIn">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-6 border-b border-gray-200 dark:border-zinc-800 gap-4">
+    <div>
+      <h2 class="text-3xl font-extrabold tracking-tight text-gray-900 dark:text-gray-100">Monitoreo de Pedidos</h2>
+      <div class="mt-1 text-sm text-gray-500 dark:text-gray-400">Visualiza y localiza geográficamente todos los despachos y rutas activas en tiempo real.</div>
+    </div>
+  </div>
+
+  <!-- Main Layout Grid -->
+  <div class="grid grid-cols-1 xl:grid-cols-4 gap-6 items-stretch flex-1 min-h-0">
+    <!-- Map Panel (Left 3 columns) -->
+    <div class="xl:col-span-3 flex flex-col gap-4 bg-white dark:bg-zinc-900 p-4 rounded-3xl border border-gray-150 dark:border-zinc-800/80 shadow-sm h-[500px] xl:h-[650px]">
+      <div class="flex items-center justify-between px-2">
+        <span class="text-sm font-bold text-gray-800 dark:text-gray-200">Mapa de Entregas en Tiempo Real</span>
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">GPS Activo</span>
+        </div>
+      </div>
+      <!-- Leaflet Custom Wrapper -->
+      <div class="flex-1 w-full relative min-h-0">
+        <app-map-custom
+          [latitude]="mapCenterLat"
+          [longitude]="mapCenterLng"
+          [zoom]="mapZoom"
+          [markers]="leafletMarkers"
+          [fitBoundsOnMarkers]="autoFitBounds"
+          mapHeight="100%"
+          (markerClicked)="onMarkerClicked($event)">
+        </app-map-custom>
+      </div>
+    </div>
+
+    <!-- Sidebar Panel (Right 1 column) -->
+    <div class="xl:col-span-1 flex flex-col gap-6 bg-white dark:bg-zinc-900 p-6 rounded-3xl border border-gray-150 dark:border-zinc-800/80 shadow-sm xl:h-[650px] overflow-hidden">
+      <div class="space-y-4">
+        <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Filtros y Búsqueda</h3>
+        
+        <!-- Search bar -->
+        <div class="relative">
+          <input
+            type="text"
+            placeholder="Buscar pedido..."
+            [(ngModel)]="searchQuery"
+            (input)="onSearchInput()"
+            class="w-full pl-10 pr-4 py-2.5 bg-gray-50 dark:bg-zinc-800/50 border border-gray-200 dark:border-zinc-800 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-gray-900 dark:text-gray-100"
+          />
+          <mat-icon svgIcon="search" class="absolute left-3.5 top-3.5 text-gray-400 dark:text-zinc-500 icon-size-4"></mat-icon>
+        </div>
+
+        <!-- Tab Filters -->
+        <div class="flex p-1 bg-gray-50 dark:bg-zinc-800/40 rounded-2xl">
+          <button
+            (click)="setFilter('Todos')"
+            [class.bg-white]="activeFilter === 'Todos'"
+            [class.shadow-sm]="activeFilter === 'Todos'"
+            [class.dark:bg-zinc-800]="activeFilter === 'Todos'"
+            class="flex-1 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer text-center text-gray-600 dark:text-gray-400"
+            [class.text-blue-600]="activeFilter === 'Todos'"
+            [class.dark:text-white]="activeFilter === 'Todos'">
+            Todos
+          </button>
+          <button
+            (click)="setFilter('Estándar')"
+            [class.bg-white]="activeFilter === 'Estándar'"
+            [class.shadow-sm]="activeFilter === 'Estándar'"
+            [class.dark:bg-zinc-800]="activeFilter === 'Estándar'"
+            class="flex-1 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer text-center text-gray-600 dark:text-gray-400"
+            [class.text-blue-600]="activeFilter === 'Estándar'"
+            [class.dark:text-white]="activeFilter === 'Estándar'">
+            Estándar
+          </button>
+          <button
+            (click)="setFilter('Express')"
+            [class.bg-white]="activeFilter === 'Express'"
+            [class.shadow-sm]="activeFilter === 'Express'"
+            [class.dark:bg-zinc-800]="activeFilter === 'Express'"
+            class="flex-1 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer text-center text-gray-600 dark:text-gray-400"
+            [class.text-blue-600]="activeFilter === 'Express'"
+            [class.dark:text-white]="activeFilter === 'Express'">
+            Express
+          </button>
+        </div>
+      </div>
+
+      <!-- List of Devices/Orders -->
+      <div class="flex-1 overflow-y-auto pr-1 space-y-3 scrollbar-thin">
+        <div
+          *ngFor="let order of filteredDevices"
+          (click)="selectDevice(order)"
+          [class.border-blue-500]="selectedDevice?.id === order.id"
+          [class.bg-blue-50/20]="selectedDevice?.id === order.id"
+          [class.dark:bg-blue-950/10]="selectedDevice?.id === order.id"
+          class="p-4 bg-gray-50/50 dark:bg-zinc-800/20 hover:bg-gray-50 dark:hover:bg-zinc-800/40 rounded-2xl border border-gray-150 dark:border-zinc-800/60 transition-all cursor-pointer duration-200">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <div [class]="getDeviceIconClass(order) + ' p-2.5 rounded-xl flex items-center justify-center'">
+                <mat-icon [svgIcon]="getDeviceIcon(order)" class="icon-size-5"></mat-icon>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-gray-900 dark:text-gray-100">{{ order.name }}</h4>
+                <p class="text-xs text-gray-500 dark:text-gray-400">{{ order.zone }}</p>
+              </div>
+            </div>
+            <span [class]="'px-2 py-0.5 rounded-full text-[10px] font-bold ' + getStatusClass(order.status)">
+              {{ order.status }}
+            </span>
+          </div>
+          <div class="mt-3 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 border-t border-gray-100 dark:border-zinc-800/60 pt-2.5">
+            <span>Total: <span class="font-bold text-gray-700 dark:text-gray-300">{{ order.value }}</span></span>
+            <span>{{ order.lastUpdated }}</span>
+          </div>
+        </div>
+        <div *ngIf="filteredDevices.length === 0" class="text-center py-8 text-sm text-gray-400 dark:text-zinc-500">
+          No se encontraron pedidos.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de detalle de Pedido -->
+<ng-template #deviceDetailModal>
+  <div class="bg-white dark:bg-zinc-900 rounded-3xl overflow-hidden border border-gray-150 dark:border-zinc-800 p-6 flex flex-col gap-6 shadow-2xl">
+    <!-- Title / Header -->
+    <div class="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-zinc-800/80">
+      <div class="flex items-center gap-3">
+        <div [class]="getDeviceIconClass(selectedDevice!) + ' p-2.5 rounded-2xl flex items-center justify-center'">
+          <mat-icon [svgIcon]="getDeviceIcon(selectedDevice!)" class="icon-size-6"></mat-icon>
+        </div>
+        <div>
+          <h3 class="text-xl font-bold text-gray-900 dark:text-gray-100">
+            {{ isEditing ? 'Editar Pedido' : selectedDevice?.name }}
+          </h3>
+          <p class="text-xs text-gray-500 dark:text-gray-400">
+            {{ isEditing ? 'Modifique los campos correspondientes' : selectedDevice?.zone }}
+          </p>
+        </div>
+      </div>
+      <button (click)="closeModal()" class="p-2 hover:bg-gray-100 dark:hover:bg-zinc-800 rounded-xl transition-all cursor-pointer text-gray-400 dark:text-zinc-500">
+        <mat-icon svgIcon="x" class="icon-size-5"></mat-icon>
+      </button>
+    </div>
+
+    <!-- VIEW MODE -->
+    <ng-container *ngIf="!isEditing">
+      <div class="space-y-4">
+        <!-- Status & Type -->
+        <div class="grid grid-cols-2 gap-4">
+          <div class="bg-gray-50 dark:bg-zinc-800/40 p-4 rounded-2xl">
+            <span class="text-xs text-gray-400 dark:text-zinc-500">Estado</span>
+            <div class="mt-1 text-sm font-bold text-gray-800 dark:text-gray-200">{{ selectedDevice?.status }}</div>
+          </div>
+          <div class="bg-gray-50 dark:bg-zinc-800/40 p-4 rounded-2xl">
+            <span class="text-xs text-gray-400 dark:text-zinc-500">Tipo de Envío</span>
+            <div class="mt-1 text-sm font-bold text-gray-800 dark:text-gray-200">{{ selectedDevice?.type }}</div>
+          </div>
+        </div>
+
+        <!-- Coordinates -->
+        <div class="bg-gray-50 dark:bg-zinc-800/40 p-4 rounded-2xl space-y-2">
+          <span class="text-xs text-gray-400 dark:text-zinc-500">Coordenadas de Destino</span>
+          <div class="grid grid-cols-2 text-sm text-gray-700 dark:text-gray-300">
+            <div>Latitud: <span class="font-mono font-bold">{{ selectedDevice?.latitude }}</span></div>
+            <div>Longitud: <span class="font-mono font-bold">{{ selectedDevice?.longitude }}</span></div>
+          </div>
+        </div>
+
+        <!-- Details -->
+        <div class="bg-gray-50 dark:bg-zinc-800/40 p-4 rounded-2xl space-y-2">
+          <div class="flex justify-between">
+            <span class="text-xs text-gray-400 dark:text-zinc-500">Vehículo de Reparto</span>
+            <span class="text-xs text-gray-400 dark:text-zinc-500">Valor Total</span>
+          </div>
+          <div class="flex justify-between text-sm font-bold text-gray-800 dark:text-gray-200">
+            <span>{{ selectedDevice?.deviceType }}</span>
+            <span>{{ selectedDevice?.value }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Footer -->
+      <div class="flex items-center gap-3 pt-4 border-t border-gray-100 dark:border-zinc-800/80">
+        <button (click)="startEditing()" class="flex-1 py-3 text-sm font-bold bg-blue-500 text-white rounded-2xl hover:bg-blue-600 transition-all cursor-pointer text-center">
+          Editar Ubicación
+        </button>
+        <button (click)="toggleValve(selectedDevice!)" class="flex-1 py-3 text-sm font-bold border border-gray-200 dark:border-zinc-800 hover:bg-gray-50 dark:hover:bg-zinc-800 text-gray-700 dark:text-gray-300 rounded-2xl transition-all cursor-pointer text-center">
+          Despachar / Completar
+        </button>
+      </div>
+    </ng-container>
+
+    <!-- EDIT MODE -->
+    <ng-container *ngIf="isEditing">
+      <div class="space-y-4">
+        <div>
+          <label class="text-xs font-bold text-gray-500 dark:text-gray-400">Nombre del Pedido / Cliente</label>
+          <input type="text" [(ngModel)]="editFormValues.name" class="w-full mt-1.5 px-4 py-2.5 bg-gray-50 dark:bg-zinc-800/50 border border-gray-200 dark:border-zinc-800 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-gray-900 dark:text-gray-100"/>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-gray-500 dark:text-gray-400">Zona de Entrega</label>
+          <input type="text" [(ngModel)]="editFormValues.zone" class="w-full mt-1.5 px-4 py-2.5 bg-gray-50 dark:bg-zinc-800/50 border border-gray-200 dark:border-zinc-800 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-gray-900 dark:text-gray-100"/>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="text-xs font-bold text-gray-500 dark:text-gray-400">Latitud</label>
+            <input type="number" [(ngModel)]="editFormValues.latitude" step="0.000001" class="w-full mt-1.5 px-4 py-2.5 bg-gray-50 dark:bg-zinc-800/50 border border-gray-200 dark:border-zinc-800 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-gray-900 dark:text-gray-100"/>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-gray-500 dark:text-gray-400">Longitud</label>
+            <input type="number" [(ngModel)]="editFormValues.longitude" step="0.000001" class="w-full mt-1.5 px-4 py-2.5 bg-gray-50 dark:bg-zinc-800/50 border border-gray-200 dark:border-zinc-800 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-gray-900 dark:text-gray-100"/>
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-gray-500 dark:text-gray-400">Costo del Pedido</label>
+          <input type="text" [(ngModel)]="editFormValues.value" class="w-full mt-1.5 px-4 py-2.5 bg-gray-50 dark:bg-zinc-800/50 border border-gray-200 dark:border-zinc-800 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-gray-900 dark:text-gray-100"/>
+        </div>
+      </div>
+
+      <!-- Action Footer -->
+      <div class="flex items-center gap-3 pt-4 border-t border-gray-100 dark:border-zinc-800/80">
+        <button (click)="saveDeviceEdit()" class="flex-1 py-3 text-sm font-bold bg-blue-500 text-white rounded-2xl hover:bg-blue-600 transition-all cursor-pointer text-center">
+          Guardar Cambios
+        </button>
+        <button (click)="isEditing = false" class="flex-1 py-3 text-sm font-bold border border-gray-200 dark:border-zinc-800 hover:bg-gray-50 dark:hover:bg-zinc-800 text-gray-700 dark:text-gray-300 rounded-2xl transition-all cursor-pointer text-center">
+          Cancelar
+        </button>
+      </div>
+    </ng-container>
+  </div>
+</ng-template>

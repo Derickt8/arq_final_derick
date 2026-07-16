@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  app:
+    image: service-customer-staging-image
+    container_name: service-customer-staging-container
+    build:
+      context: .
+      dockerfile: Dockerfile-staging
+    environment:
+      - ENVIRONMENT=staging
+    restart: unless-stopped
+    ports:
+      - "443:443"
+    volumes:
+      - /etc/letsencrypt/live/rapha-soft.com:/etc/letsencrypt
+    networks:
+      dockers-net:
+        ipv4_address: 192.168.0.78
+
+networks:
+  dockers-net:
+    external: true
+

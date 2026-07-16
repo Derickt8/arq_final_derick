@@ -1,0 +1,69 @@
+<div class="w-full h-full min-h-[322px] bg-white dark:bg-zinc-900 border border-gray-150 dark:border-zinc-800/80 rounded-3xl shadow-sm p-6 flex flex-col justify-between transition-all duration-300">
+  
+  <!-- Header with Legend -->
+  <div class="flex items-center justify-between pb-4">
+    <span class="text-base font-bold text-gray-800 dark:text-gray-100">Tendencia de Flujo de Caja (7 días)</span>
+    <div class="flex items-center gap-4 text-xs font-semibold">
+      <div class="flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></span>
+        <span class="text-gray-500 dark:text-zinc-400">Ingresos</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
+        <span class="text-gray-500 dark:text-zinc-400">Egresos</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SVG Chart Area -->
+  <div class="flex-grow flex items-center justify-center relative min-h-[160px] w-full py-2">
+    <svg class="w-full h-full overflow-visible" viewBox="0 0 500 200" preserveAspectRatio="none">
+      <defs>
+        <!-- Blue Gradient for Incomes -->
+        <linearGradient id="incomeGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.2"/>
+          <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
+        </linearGradient>
+        <!-- Rose Gradient for Expenses -->
+        <linearGradient id="expenseGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.15"/>
+          <stop offset="100%" stop-color="#f43f5e" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Horizontal Grid Lines -->
+      <line x1="10" y1="15" x2="490" y2="15" stroke="currentColor" class="text-gray-100 dark:text-zinc-800" stroke-width="1" stroke-dasharray="4"/>
+      <line x1="10" y1="95" x2="490" y2="95" stroke="currentColor" class="text-gray-100 dark:text-zinc-800" stroke-width="1" stroke-dasharray="4"/>
+      <line x1="10" y1="175" x2="490" y2="175" stroke="currentColor" class="text-gray-200 dark:text-zinc-800" stroke-width="1.5"/>
+
+      <!-- Vertical Grid Lines (Daily ticks) -->
+      <line *ngFor="let g of gridLines" [attr.x1]="g.x" y1="15" [attr.x2]="g.x" y2="175" stroke="currentColor" class="text-gray-50 dark:text-zinc-850" stroke-width="1" stroke-dasharray="3"/>
+
+      <!-- Expense Area & Line -->
+      <path [attr.d]="expenseAreaPath" fill="url(#expenseGrad)"/>
+      <path [attr.d]="expenseLinePath" stroke="#f43f5e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+
+      <!-- Income Area & Line -->
+      <path [attr.d]="incomeAreaPath" fill="url(#incomeGrad)"/>
+      <path [attr.d]="incomeLinePath" stroke="#3b82f6" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+
+      <!-- Active indicator points (last data point) -->
+      <g *ngIf="activeIncomePoint.x > 0">
+        <!-- Expense Point Indicator -->
+        <circle [attr.cx]="activeExpensePoint.x" [attr.cy]="activeExpensePoint.y" r="4.5" fill="#f43f5e"/>
+        <circle [attr.cx]="activeExpensePoint.x" [attr.cy]="activeExpensePoint.y" r="9" fill="#f43f5e" class="animate-pulse opacity-40"/>
+        
+        <!-- Income Point Indicator -->
+        <circle [attr.cx]="activeIncomePoint.x" [attr.cy]="activeIncomePoint.y" r="4.5" fill="#3b82f6"/>
+        <circle [attr.cx]="activeIncomePoint.x" [attr.cy]="activeIncomePoint.y" r="9" fill="#3b82f6" class="animate-pulse opacity-40"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Weekly X Axis Labels -->
+  <div class="flex justify-between pt-3 border-t border-gray-100 dark:border-zinc-800/60 text-center">
+    <div *ngFor="let label of labels" class="flex-1 text-[11px] font-bold text-gray-400 dark:text-zinc-500 uppercase">
+      {{ label }}
+    </div>
+  </div>
+</div>

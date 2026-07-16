@@ -1,0 +1,43 @@
+<div class="relative inline-block select-none text-left">
+  <!-- Trigger Button -->
+  <button
+    (click)="toggleDropdown()"
+    type="button"
+    [ngClass]="{
+      'border-[#007AFF] text-[#007AFF]': isOpen,
+      'border-gray-200 text-gray-700 dark:border-zinc-800 dark:text-zinc-300': !isOpen
+    }"
+    class="flex items-center justify-between gap-1.5 border-2 rounded-xl px-3.5 py-1.5 bg-white dark:bg-zinc-900 font-bold text-sm cursor-pointer transition-colors focus:outline-none min-w-[64px]"
+  >
+    <span>{{ selectedOption }}</span>
+    <svg 
+      width="8" 
+      height="6" 
+      viewBox="0 0 8 6" 
+      fill="none" 
+      xmlns="http://www.w3.org/2000/svg" 
+      [ngClass]="{'rotate-180': !isOpen}"
+      class="transform transition-transform duration-200"
+    >
+      <path d="M4 0L8 6H0L4 0Z" fill="#007AFF"/>
+    </svg>
+  </button>
+
+  <!-- Drop-up Options Panel -->
+  <div
+    *ngIf="isOpen"
+    class="absolute bottom-full mb-2 left-0 w-full min-w-[64px] bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-2xl shadow-xl z-50 py-1 overflow-hidden transition-all duration-200 animate-slideUp"
+  >
+    <div
+      *ngFor="let option of options"
+      (click)="select(option)"
+      [ngClass]="{
+        'bg-gray-100 text-gray-900 dark:bg-zinc-800 dark:text-zinc-100': selectedOption === option,
+        'text-gray-700 dark:text-zinc-300 hover:bg-gray-50 dark:hover:bg-zinc-800/40': selectedOption !== option
+      }"
+      class="px-4 py-2 text-center text-sm font-bold cursor-pointer transition-colors duration-150"
+    >
+      {{ option }}
+    </div>
+  </div>
+</div>

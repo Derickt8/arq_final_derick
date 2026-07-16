@@ -1,0 +1,14 @@
+<div class="w-full">
+    <mat-form-field appearance="outline"
+                    class="fuse-mat-dense fuse-mat-rounded min-w-64 w-full mt-1">
+        <mat-icon matPrefix class="icon-size-5"
+                  [svgIcon]="'search'">
+        </mat-icon>
+        <mat-label>Búsquedas</mat-label>
+        <input matInput
+               [formControl]="searchValue"
+               (keyup)="applyFilter($event)"
+               [placeholder]="placeholder || 'Búsqueda...'"
+               class="form-control">
+    </mat-form-field>
+</div>

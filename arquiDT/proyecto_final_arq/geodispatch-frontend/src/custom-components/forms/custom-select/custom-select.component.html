@@ -1,0 +1,27 @@
+<mat-form-field [class]="class">
+    <mat-label>{{ label }}</mat-label>
+    <mat-select
+            [formGroup]="formGroup"
+            [formControl]="control"
+            (selectionChange)="onSelectionChange($event)"
+    >
+        <mat-form-field class="w-full">
+            <input
+                    matInput
+                    type="text"
+                    [placeholder]="placeholder"
+                    (keyup)="onSearch($event)"
+            />
+            <mat-icon matSuffix svgIcon="search"></mat-icon>
+        </mat-form-field>
+
+        <mat-option
+                *ngFor="let opt of filteredOptions"
+                [value]="optionLabel ? opt[optionLabel] : opt"
+        >
+            {{ optionLabel ? opt[optionLabel] : opt }}
+        </mat-option>
+    </mat-select>
+
+    <mat-icon *ngIf="icon" class="icon-size-5" matPrefix [svgIcon]="icon"></mat-icon>
+</mat-form-field>

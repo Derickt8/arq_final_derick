@@ -1,0 +1,49 @@
+:host {
+  display: block;
+  width: 100%;
+  max-width: 500px;
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+/* Animación de escaneo para la foto selfie */
+@keyframes scan {
+  0%, 100% {
+    top: 10%;
+  }
+  50% {
+    top: 90%;
+  }
+}
+
+.scanner-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: rgba(59, 130, 246, 0.5);
+  box-shadow: 0 0 8px rgba(59, 130, 246, 0.8);
+  animation: scan 3s infinite ease-in-out;
+}
+
+/* Personalización de botones */
+button {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+/* Ajustes especiales para modo oscuro global en Angular Material Dialog */
+:host-context(.scheme-dark) {
+  .modal-container {
+    background-color: #18181b !important; /* zinc-900 */
+    border-color: #27272a !important; /* zinc-800 */
+    color: #e4e4e7 !important; /* zinc-200 */
+  }
+
+  .text-gray-900 {
+    color: #f4f4f5 !important; /* zinc-100 */
+  }
+}

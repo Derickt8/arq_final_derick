@@ -1,0 +1,52 @@
+<div class="w-full h-full min-h-[322px] bg-white dark:bg-zinc-900 border border-gray-150 dark:border-zinc-800/80 rounded-3xl shadow-sm hover:shadow-md dark:shadow-none p-6 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1">
+  <!-- Cabecera de la Tarjeta -->
+  <div class="flex items-center justify-between pb-3">
+    <span class="text-base font-bold text-gray-800 dark:text-gray-100">Registros Mensuales</span>
+    <span class="text-xs font-extrabold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/30 px-2.5 py-1 rounded-full">{{ percentageIncrease }}</span>
+  </div>
+
+  <!-- Área de Gráfico Sparkline -->
+  <div class="flex-grow flex items-center justify-center relative min-h-[140px] w-full py-2">
+    <svg *ngIf="monthlyStats.length >= 4" class="w-full h-full overflow-visible" viewBox="0 0 314 110" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="sparklineGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#2196F3" stop-opacity="0.25"/>
+          <stop offset="100%" stop-color="#2196F3" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <!-- Sombra de la curva -->
+      <path [attr.d]="svgAreaPath" fill="url(#sparklineGrad)"/>
+      <!-- Línea de tendencia principal -->
+      <path [attr.d]="svgLinePath" stroke="#2196F3" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <!-- Punto indicador activo -->
+      <circle [attr.cx]="lastPoint.x" [attr.cy]="lastPoint.y" r="4.5" fill="#2196F3"/>
+      <circle [attr.cx]="lastPoint.x" [attr.cy]="lastPoint.y" r="9" fill="#2196F3" class="animate-pulse opacity-40"/>
+    </svg>
+    
+    <div *ngIf="monthlyStats.length < 4" class="text-xs text-slate-400 dark:text-zinc-500">
+      Cargando gráfico...
+    </div>
+  </div>
+
+  <!-- Footer: Meses y Valores Desglosados Dinámicos -->
+  <div class="grid grid-cols-4 gap-2 pt-3 border-t border-gray-100 dark:border-zinc-800/60 text-center">
+    <div 
+      *ngFor="let stat of monthlyStats; let last = last"
+      [ngClass]="last ? 'bg-blue-50 dark:bg-blue-950/20 px-0.5 rounded-xl border border-blue-100 dark:border-blue-900/30' : ''"
+      class="flex flex-col py-1"
+    >
+      <span 
+        [ngClass]="last ? 'text-blue-600 dark:text-blue-400 font-extrabold' : 'text-gray-400 dark:text-zinc-500 font-bold'"
+        class="text-[10px] uppercase"
+      >
+        {{ stat.name }}
+      </span>
+      <span 
+        [ngClass]="last ? 'text-blue-600 dark:text-blue-400 font-extrabold' : 'text-gray-800 dark:text-gray-200 font-bold'"
+        class="text-xs mt-0.5"
+      >
+        {{ stat.count }}
+      </span>
+    </div>
+  </div>
+</div>

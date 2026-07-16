@@ -1,0 +1,60 @@
+<div class="relative overflow-hidden bg-gradient-to-br from-[#0D1525] to-[#16223A] dark:from-[#0B101C] dark:to-[#121A2E] rounded-3xl p-8 shadow-xl border border-slate-800 flex flex-col justify-between min-h-[280px] h-full group hover:shadow-2xl transition-all duration-300">
+  <!-- Watermark background SVG -->
+  <div class="absolute right-0 bottom-0 top-0 w-1/3 opacity-15 pointer-events-none flex items-center justify-end select-none">
+    <svg width="220" height="280" viewBox="0 0 220 280" fill="none" xmlns="http://www.w3.org/2000/svg" class="transform scale-110 translate-x-6 translate-y-6">
+      <path d="M220 280C220 280 160 220 160 140C160 60 220 0 220 0C220 0 110 40 70 110C30 180 100 250 100 250C100 250 50 210 30 170C10 130 30 90 30 90C30 90 0 130 0 170C0 220 60 280 120 280C180 280 220 280 220 280Z" fill="white"/>
+    </svg>
+  </div>
+
+  <div class="relative z-10">
+    <!-- Badge & Subtext -->
+    <div class="flex items-center gap-3">
+      <span class="bg-[#007AFF] text-white text-[10px] tracking-wider uppercase font-extrabold px-3 py-1.5 rounded-full">
+        {{ badgeText }}
+      </span>
+      <span class="text-xs text-slate-400 font-medium">
+        {{ promoLabel }}
+      </span>
+    </div>
+
+    <!-- Title & Description -->
+    <h3 class="text-2xl sm:text-3xl font-extrabold text-white mt-5 tracking-tight leading-tight max-w-xl">
+      {{ title }}
+    </h3>
+    <p class="text-sm text-slate-300 mt-2 max-w-xl leading-relaxed">
+      {{ description }}
+    </p>
+  </div>
+
+  <!-- Bottom Pricing & Button -->
+  <div class="relative z-10 mt-8 pt-6 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+    <div class="flex items-center gap-6">
+      <!-- Price -->
+      <div>
+        <div class="text-[9px] tracking-wider font-extrabold text-slate-400 uppercase">
+          {{ priceLabel }}
+        </div>
+        <div class="text-3xl font-extrabold text-white mt-1">
+          {{ price }}
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <div class="h-10 w-[1px] bg-slate-800 hidden sm:block"></div>
+
+      <!-- Savings -->
+      <div class="text-xs text-blue-200/90 font-medium max-w-[200px] leading-relaxed hidden sm:block">
+        {{ savingsText }}
+      </div>
+    </div>
+
+    <!-- CTA Button -->
+    <button
+      (click)="onActivate()"
+      type="button"
+      class="bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-950 font-bold py-3.5 px-7 rounded-2xl transition-all text-sm shadow-md hover:shadow-lg focus:outline-none"
+    >
+      {{ buttonText }}
+    </button>
+  </div>
+</div>

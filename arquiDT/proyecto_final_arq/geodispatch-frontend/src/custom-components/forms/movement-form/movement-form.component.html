@@ -1,0 +1,134 @@
+<div class="dialog-container p-6 bg-white dark:bg-zinc-900 text-gray-800 dark:text-gray-100 rounded-3xl max-w-md w-full shadow-2xl transition-all duration-300">
+  
+  <!-- Header -->
+  <div class="flex items-center justify-between border-b border-gray-150 dark:border-zinc-800/80 pb-4 mb-5">
+    <div class="flex items-center gap-2.5">
+      <div class="p-2 bg-blue-50 dark:bg-blue-950/20 text-blue-600 dark:text-blue-400 rounded-xl">
+        <mat-icon svgIcon="plus"></mat-icon>
+      </div>
+      <div>
+        <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Registrar Movimiento</h3>
+        <p class="text-xs text-gray-400 dark:text-gray-500">Agrega un nuevo ingreso o egreso a la cuenta.</p>
+      </div>
+    </div>
+    <button (click)="onCancel()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors p-1.5 rounded-full hover:bg-gray-50 dark:hover:bg-zinc-800/40">
+      <mat-icon svgIcon="x"></mat-icon>
+    </button>
+  </div>
+
+  <!-- Form Body -->
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="flex flex-col gap-4">
+    
+    <!-- Tipo selector (Segmented Controls) -->
+    <div class="flex flex-col gap-1.5">
+      <label class="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Tipo de Movimiento</label>
+      <div class="grid grid-cols-2 gap-2 bg-gray-100 dark:bg-zinc-850 p-1.5 rounded-2xl">
+        <button type="button" 
+                (click)="form.get('tipo')?.setValue('ingreso')"
+                [ngClass]="form.get('tipo')?.value === 'ingreso' ? 'bg-white dark:bg-zinc-700 text-emerald-600 dark:text-emerald-400 shadow-sm' : 'text-gray-400 dark:text-zinc-500'"
+                class="py-2.5 px-4 rounded-xl text-sm font-bold transition-all duration-200 flex items-center justify-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          Ingreso
+        </button>
+        <button type="button" 
+                (click)="form.get('tipo')?.setValue('egreso')"
+                [ngClass]="form.get('tipo')?.value === 'egreso' ? 'bg-white dark:bg-zinc-700 text-rose-600 dark:text-rose-400 shadow-sm' : 'text-gray-400 dark:text-zinc-500'"
+                class="py-2.5 px-4 rounded-xl text-sm font-bold transition-all duration-200 flex items-center justify-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+          Egreso
+        </button>
+      </div>
+    </div>
+
+    <!-- Descripción -->
+    <div class="flex flex-col gap-1.5">
+      <label for="descripcion" class="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Descripción</label>
+      <input type="text" 
+             id="descripcion"
+             formControlName="descripcion"
+             placeholder="Ej. Venta de Repuestos o Pago de Servidor"
+             [ngClass]="{'border-rose-500': form.get('descripcion')?.touched && form.get('descripcion')?.invalid}"
+             class="w-full bg-white dark:bg-zinc-850 border border-gray-200 dark:border-zinc-800 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-blue-500 dark:focus:border-indigo-500 text-gray-800 dark:text-gray-200 transition-colors">
+      <span *ngIf="form.get('descripcion')?.touched && form.get('descripcion')?.invalid" class="text-[10px] font-semibold text-rose-500 mt-0.5">
+        La descripción es obligatoria (mínimo 3 caracteres).
+      </span>
+    </div>
+
+    <!-- Monto -->
+    <div class="flex flex-col gap-1.5">
+      <label for="monto" class="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Monto ($)</label>
+      <div class="relative">
+        <span class="absolute left-4 top-2.5 text-sm text-gray-400 dark:text-zinc-500 font-bold">$</span>
+        <input type="number" 
+               id="monto"
+               formControlName="monto"
+               placeholder="0.00"
+               min="0.01"
+               step="0.01"
+               [ngClass]="{'border-rose-500': form.get('monto')?.touched && form.get('monto')?.invalid}"
+               class="w-full bg-white dark:bg-zinc-850 border border-gray-200 dark:border-zinc-800 rounded-xl pl-8 pr-4 py-2.5 text-sm outline-none focus:border-blue-500 dark:focus:border-indigo-500 text-gray-800 dark:text-gray-200 transition-colors">
+      </div>
+      <span *ngIf="form.get('monto')?.touched && form.get('monto')?.invalid" class="text-[10px] font-semibold text-rose-500 mt-0.5">
+        Ingresa un monto válido mayor a 0.
+      </span>
+    </div>
+
+    <!-- Categoría -->
+    <div class="flex flex-col gap-1.5">
+      <label for="categoria" class="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Categoría</label>
+      <div class="relative">
+        <select id="categoria" 
+                formControlName="categoria"
+                class="w-full bg-white dark:bg-zinc-850 border border-gray-200 dark:border-zinc-800 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-blue-500 dark:focus:border-indigo-500 text-gray-800 dark:text-gray-200 transition-colors appearance-none cursor-pointer">
+          <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+        </select>
+        <span class="absolute right-4 top-3 pointer-events-none text-gray-400">
+          <mat-icon svgIcon="chevron-down" class="w-4 h-4"></mat-icon>
+        </span>
+      </div>
+    </div>
+
+    <!-- Fecha -->
+    <div class="flex flex-col gap-1.5">
+      <label for="fecha" class="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Fecha</label>
+      <input type="date" 
+             id="fecha"
+             formControlName="fecha"
+             class="w-full bg-white dark:bg-zinc-850 border border-gray-200 dark:border-zinc-800 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-blue-500 dark:focus:border-indigo-500 text-gray-800 dark:text-gray-200 transition-colors">
+    </div>
+
+    <!-- Estado selector -->
+    <div class="flex flex-col gap-1.5">
+      <label class="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Estado</label>
+      <div class="grid grid-cols-2 gap-2 bg-gray-100 dark:bg-zinc-850 p-1.5 rounded-2xl">
+        <button type="button" 
+                (click)="form.get('estado')?.setValue('completado')"
+                [ngClass]="form.get('estado')?.value === 'completado' ? 'bg-white dark:bg-zinc-700 text-emerald-600 dark:text-emerald-400 shadow-sm' : 'text-gray-400 dark:text-zinc-500'"
+                class="py-2.5 px-4 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-1.5">
+          Completado
+        </button>
+        <button type="button" 
+                (click)="form.get('estado')?.setValue('pendiente')"
+                [ngClass]="form.get('estado')?.value === 'pendiente' ? 'bg-white dark:bg-zinc-700 text-amber-600 dark:text-amber-400 shadow-sm' : 'text-gray-400 dark:text-zinc-500'"
+                class="py-2.5 px-4 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-1.5">
+          Pendiente
+        </button>
+      </div>
+    </div>
+
+    <!-- Dialog Actions Footer -->
+    <div class="flex items-center gap-3 mt-4 pt-4 border-t border-gray-150 dark:border-zinc-800/80 justify-end">
+      <button type="button" 
+              (click)="onCancel()"
+              class="px-4 py-2.5 rounded-xl border border-gray-200 dark:border-zinc-800 text-gray-500 dark:text-zinc-400 hover:bg-gray-50 dark:hover:bg-zinc-800/40 text-sm font-bold transition-colors">
+        Cancelar
+      </button>
+      <button type="submit"
+              [disabled]="form.invalid"
+              class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 dark:bg-indigo-600 dark:hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-bold shadow-sm transition-colors">
+        Guardar
+      </button>
+    </div>
+
+  </form>
+</div>

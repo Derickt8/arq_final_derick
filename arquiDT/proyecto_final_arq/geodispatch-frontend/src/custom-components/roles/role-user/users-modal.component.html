@@ -1,0 +1,120 @@
+<div class="bg-white dark:bg-zinc-950 w-full max-w-4xl rounded-3xl overflow-hidden flex flex-col max-h-[90vh] border border-gray-200 dark:border-zinc-800 transition-colors duration-300">
+  
+  <!-- Cabecera -->
+  <div class="p-6 border-b border-gray-200 dark:border-zinc-800 flex items-center justify-between bg-gray-50 dark:bg-zinc-900/50">
+    <div>
+      <h3 class="text-xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
+        <mat-icon [svgIcon]="'users'" class="icon-size-5 text-blue-600 dark:text-blue-400"></mat-icon>
+        {{ 'role_management.users_modal.title' | transloco: { role: roleName } }}
+      </h3>
+      <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">{{ 'role_management.users_modal.subtitle' | transloco }}</p>
+    </div>
+    <button mat-icon-button (click)="onClose()" class="text-gray-400 hover:text-gray-650 dark:hover:text-gray-200 transition-colors">
+      <mat-icon [svgIcon]="'x'" class="icon-size-5"></mat-icon>
+    </button>
+  </div>
+
+  <!-- Barra de Filtros y Asignación    -->
+  <div class="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 dark:border-zinc-900">
+    <!-- Buscador -->
+    <div class="w-full">
+      <app-search-custom 
+        [searchValue]="searchControl" 
+        [placeholder]="'role_management.users_modal.searchPlaceholder' | transloco">
+      </app-search-custom>
+    </div>
+  </div>
+
+  <!-- Listado de Usuarios -->
+  <div class="flex-grow overflow-y-auto min-h-[300px] relative">
+    
+    <!-- Indicador de Carga -->
+    <div *ngIf="isLoading" class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/80 dark:bg-zinc-950/80">
+      <div class="w-10 h-10 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
+      <p class="mt-4 text-sm font-medium text-gray-500 dark:text-gray-400">Cargando usuarios...</p>
+    </div>
+
+    <table class="w-full text-left border-collapse" *ngIf="filteredUsers.length > 0 && !isLoading; else emptyState">
+      <thead class="bg-gray-50 dark:bg-zinc-900/30 text-gray-500 dark:text-gray-400 font-semibold text-xs tracking-wider uppercase sticky top-0 border-b border-gray-100 dark:border-zinc-900">
+        <tr>
+          <th class="px-6 py-4">USUARIO</th>
+          <th class="px-6 py-4">CORREO ELECTRÓNICO</th>
+          <th class="px-6 py-4">ESTADO</th>
+          <th class="px-6 py-4">FECHA DE ASIGNACIÓN</th>
+          <th class="px-6 py-4 text-right">ACCIONES</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-150 dark:divide-zinc-900">
+        <tr 
+          *ngFor="let user of filteredUsers" 
+          class="hover:bg-gray-50/55 dark:hover:bg-zinc-900/20 transition-colors duration-150"
+        >
+          <!-- Nombre / Avatar -->
+          <td class="px-6 py-4">
+            <div class="flex items-center gap-3">
+              <div 
+                [ngClass]="[user.avatarBg, user.avatarText]"
+                class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs shrink-0 shadow-sm border border-black/5 dark:border-white/5"
+              >
+                {{ user.iniciales }}
+              </div>
+              <span class="font-semibold text-gray-900 dark:text-gray-100 text-sm">{{ user.nombre }}</span>
+            </div>
+          </td>
+          <!-- Email -->
+          <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
+            {{ user.email }}
+          </td>
+          <!-- Estado -->
+          <td class="px-6 py-4">
+            <span 
+              [ngClass]="{
+                'bg-green-100 text-green-800 dark:bg-green-950/40 dark:text-green-300': user.estado === 'Activo',
+                'bg-zinc-150 text-zinc-700 dark:bg-zinc-800/40 dark:text-zinc-400': user.estado === 'Inactivo'
+              }"
+              class="px-2.5 py-1 text-[10px] font-bold rounded-full uppercase tracking-wider"
+            >
+              {{ translateStatus(user.estado) }}
+            </span>
+          </td>
+          <!-- Fecha -->
+          <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
+            {{ user.fechaAsignacion }}
+          </td>
+          <!-- Acciones -->
+          <td class="px-6 py-4 text-right">
+            <button 
+              (click)="revokeUser(user)"
+              class="text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/20 px-3 py-1.5 rounded-xl transition-all text-xs font-semibold select-none cursor-pointer"
+            >
+              {{ 'role_management.users_modal.table.revoke' | transloco }}
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Estado vacío -->
+    <ng-template #emptyState>
+      <div *ngIf="!isLoading" class="flex flex-col items-center justify-center py-16 px-4 text-center">
+        <div class="w-16 h-16 bg-zinc-50 dark:bg-zinc-900 rounded-full flex items-center justify-center text-zinc-400 dark:text-zinc-600 mb-4 border border-zinc-100 dark:border-zinc-800">
+          <mat-icon [svgIcon]="'user'" class="icon-size-8"></mat-icon>
+        </div>
+        <h3 class="text-base font-bold text-gray-900 dark:text-gray-100">{{ 'role_management.users_modal.empty.title' | transloco }}</h3>
+        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 max-w-xs">
+          {{ 'role_management.users_modal.empty.subtitle' | transloco }}
+        </p>
+      </div>
+    </ng-template>
+  </div>
+
+  <!-- Pie de diálogo -->
+  <div class="p-5 border-t border-gray-200 dark:border-zinc-800 bg-gray-50 dark:bg-zinc-900/50 flex justify-end gap-3">
+    <button 
+      (click)="onClose()"
+      class="px-6 py-2.5 rounded-2xl border border-gray-200 dark:border-zinc-800 text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors"
+    >
+      {{ 'user_verification.detail.close' | transloco }}
+    </button>
+  </div>
+</div>

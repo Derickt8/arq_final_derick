@@ -1,0 +1,21 @@
+<div class="flex flex-wrap gap-2 items-center">
+  <button
+    *ngFor="let category of categories"
+    (click)="onSelect(category)"
+    type="button"
+    [class.bg-slate-900]="selectedCategory === category"
+    [class.text-white]="selectedCategory === category"
+    [class.dark:bg-zinc-100]="selectedCategory === category"
+    [class.dark:text-zinc-900]="selectedCategory === category"
+    [class.border]="selectedCategory !== category"
+    [class.border-gray-200]="selectedCategory !== category"
+    [class.text-gray-700]="selectedCategory !== category"
+    [class.hover:bg-gray-50]="selectedCategory !== category"
+    [class.dark:border-zinc-800]="selectedCategory !== category"
+    [class.dark:text-zinc-300]="selectedCategory !== category"
+    [class.dark:hover:bg-zinc-800/50]="selectedCategory !== category"
+    class="px-5 py-2 text-sm font-semibold rounded-2xl transition-all duration-200 focus:outline-none select-none"
+  >
+    {{ category }}
+  </button>
+</div>

@@ -1,0 +1,359 @@
+{
+  "dashboard": {
+    "project": {
+      "title": "Overview of Project Alpha",
+      "description": "Summary of project performance and statistics"
+    }
+  },
+  "addresses": {
+    "title": "Supply Addresses",
+    "subtitle": "Manage and verify geographic locations registered for delivery zones and orders",
+    "addAddress": "Add Address",
+    "editAddress": "Edit Address",
+    "searchPlaceholder": "Search by street, alias, user, or city...",
+    "stateLabel": "Status",
+    "allStates": "All",
+    "verified": "Verified",
+    "pending": "Pending",
+    "unverified": "Unverified",
+    "actions": "Actions",
+    "detailTitle": "Address Details",
+    "detailSubtitle": "Location details and information",
+    "mainStreet": "Main Street",
+    "secondaryStreet": "Secondary Street (Intersection)",
+    "locationReference": "Location Reference",
+    "cityAndProvince": "City and Province",
+    "postalCode": "Postal Code",
+    "assignedUser": "Assigned User",
+    "selectedLocation": "Location selected on map",
+    "interactionHint": "Click on the map or drag the marker to autocomplete the address",
+    "currentLocation": "Selected Address",
+    "lat": "Latitude",
+    "lng": "Longitude",
+    "cancel": "Cancel",
+    "saveAddress": "Save Address",
+    "selectUserPlaceholder": "Select a user...",
+    "requiredField": "This field is required",
+    "clickMapHint": "click on the map",
+    "assignUserError": "You must assign a user",
+    "totalAddresses": "Total Addresses",
+    "statsSubtitleTotal": "Registered in the system",
+    "statsSubtitleVerified": "Confirmed on map",
+    "statsSubtitlePending": "Under review",
+    "statsSubtitleUnverified": "Pending verification",
+    "pointMeter": "Meter Location",
+    "otherAddresses": "Addresses of {{user}}",
+    "currentLabel": "Current",
+    "removeVerification": "Remove Verification",
+    "verifyLocation": "Verify Location",
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirmDelete": "Are you sure you want to delete the address \"{{alias}}\"?",
+    "statusActive": "Active",
+    "statusInactive": "Inactive",
+    "principal": "Primary",
+    "secondary": "Secondary",
+    "defaultLabel": "Primary Addresses",
+    "addressAs": "Alias",
+    "deactivate": "Deactivate",
+    "activate": "Activate",
+    "deleteTitle": "Delete Address",
+    "statsSubtitleActive": "On this page",
+    "statsSubtitleDefault": "Marked as primary",
+    "statsSubtitleInactive": "Disabled",
+    "table": {
+      "alias":  "ALIAS",
+      "street": "ADDRESS",
+      "city":   "LOCALITY",
+      "type":   "TYPE",
+      "status": "STATUS"
+    },
+    "detail": {
+      "street":    "Full Address",
+      "city":      "Locality / City",
+      "landmark":  "Additional Landmark",
+      "createdAt": "Creation Date",
+      "id":        "Record ID"
+    },
+    "messages": {
+      "addressCreated":   "Address created successfully",
+      "addressUpdated":   "Address updated successfully",
+      "addressDeleted":   "Address deleted successfully",
+      "statusUpdated":    "Status updated successfully",
+      "savingCreate":     "Saving address...",
+      "savingEdit":       "Updating address...",
+      "saveErrorTitle":   "Error saving",
+      "statusErrorTitle": "Error changing status",
+      "deleteErrorTitle": "Error deleting"
+    }
+  },
+  "role_management": {
+    "header": {
+      "title": "Role Management",
+      "description": "Manage the system's predefined roles and monitor the linked applications. These roles are immutable for reasons of system core integrity.",
+      "status_badge": "PROTECTED STRUCTURE"
+    },
+    "summary_cards": {
+      "total_roles": {
+        "label": "TOTAL USERS",
+        "value": "1,245",
+        "subtitle": "Users operating in the ecosystem"
+      },
+      "linked_apps": {
+        "label": "ACTIVE ADMINISTRATORS",
+        "value": "4",
+        "subtitle": "Critical role under supervision"
+      },
+      "general_status": {
+        "label": "RECENT CHANGES",
+        "value": "+12",
+        "subtitle": "New assignments (7 days)"
+      }
+    },
+    "attribution_dictionary": {
+      "title": "Attribution Dictionary",
+      "search_bar": {
+        "label": "Searches",
+        "placeholder": "Filter roles..."
+      },
+      "table": {
+        "headers": {
+          "role": "ROLE",
+          "description": "DESCRIPTION",
+          "actions": "ACTIONS"
+        },
+        "actionLabel": "View Users"
+      },
+      "descriptions": {
+        "admin": "Total administrator of the web management ecosystem.",
+        "client": "End user with access to monitoring and control from the mobile app.",
+        "technician": "Operational personnel for field installations and maintenance."
+      },
+      "footer": {
+        "showing": "Showing {{filtered}} of {{total}} fixed roles",
+        "info": "System roles cannot be edited or deleted."
+      },
+      "empty": {
+        "title": "No roles found",
+        "subtitle": "Try searching with other terms."
+      }
+    },
+    "users_modal": {
+      "title": "Users with Role: {{role}}",
+      "subtitle": "List of users assigned the attributions of this profile",
+      "assignRandom": "Assign Random User",
+      "searchPlaceholder": "Search assigned user...",
+      "table": {
+        "headers": {
+          "user": "USER",
+          "date": "ASSIGNMENT DATE",
+          "status": "STATUS",
+          "actions": "ACTIONS"
+        },
+        "revoke": "Revoke Role"
+      },
+      "empty": {
+        "title": "No assigned users",
+        "subtitle": "This role currently has no assigned users."
+      },
+      "alertAllAssigned": "All available users have already been assigned to this role."
+    }
+  },
+  "ecosystem_users": {
+    "header": {
+      "title": "Ecosystem Users",
+      "description": "Manage and monitor user accounts, their roles, and access to the platform and mobile app",
+      "primary_action": "Add User"
+    },
+    "summary_cards": {
+      "total_users": {
+        "label": "Total Users",
+        "value": "9",
+        "subtitle": "Registered in the system"
+      },
+      "administrators": {
+        "label": "Administrators",
+        "value": "2",
+        "subtitle": "Management and configuration"
+      },
+      "technicians": {
+        "label": "Technicians",
+        "value": "2",
+        "subtitle": "Support and installation"
+      },
+      "clients": {
+        "label": "son",
+        "value": "5",
+        "subtitle": "Consumption and monitoring"
+      }
+    },
+    "filters": {
+      "search_bar": {
+        "label": "Searches",
+        "placeholder": "Search by name, email or phone..."
+      },
+      "dropdowns": {
+        "role": {
+          "label": "Role",
+          "value": "All"
+        },
+        "status": {
+          "label": "Status",
+          "value": "All"
+        }
+      }
+    },
+    "table": {
+      "headers": {
+        "user": "USER",
+        "identification": "IDENTIFICATION",
+        "email": "EMAIL",
+        "phone": "PHONE",
+        "role": "ROLE",
+        "createdAt": "CREATED AT",
+        "status": "STATUS",
+        "actions": "Actions"
+      }
+    },
+    "form": {
+      "editTitle": "Edit User",
+      "addTitle": "Add User",
+      "editSubtitle": "Modify the selected user's data",
+      "addSubtitle": "Register a new user in the system",
+      "firstName": "First Name",
+      "lastName": "Last Name",
+      "email": "Email Address",
+      "phone": "Phone",
+      "role": "Role",
+      "status": "Status",
+      "firstNamePlaceholder": "e.g. Juan Andres",
+      "lastNamePlaceholder": "e.g. Perez Lopez",
+      "emailPlaceholder": "e.g. juan.perez@mail.com",
+      "phonePlaceholder": "e.g. 0991234567",
+      "firstNameRequired": "First name is required.",
+      "lastNameRequired": "Last name is required.",
+      "emailInvalid": "Enter a valid email address.",
+      "phoneRequired": "Phone is required.",
+      "phoneInvalid": "Must contain exactly 10 numeric digits.",
+      "identification": "ID / RUC",
+      "identificationPlaceholder": "e.g. 1712345678",
+      "identificationInvalid": "Must contain between 10 and 13 numeric digits.",
+      "dateOfBirth": "Date of Birth",
+      "dateOfBirthRequired": "Date of birth is required.",
+      "cancel": "Cancel",
+      "saveChanges": "Save Changes",
+      "addUser": "Add User"
+    },
+    "detail": {
+      "title": "User Details",
+      "subtitle": "Contact information and access role",
+      "email": "Email Address",
+      "phone": "Phone",
+      "userId": "User ID",
+      "deactivate": "Deactivate Account",
+      "activate": "Activate Account",
+      "edit": "Edit",
+      "delete": "Update",
+      "confirmDelete": "Are you sure you want to Update  status user \"{{nombre}}\"?"
+    },
+    "statusActive": "Active",
+    "statusInactive": "Inactive",
+    "messages": {
+      "userAndRoleUpdated": "User and role updated successfully",
+      "userUpdated": "User updated successfully",
+      "userAndRoleUpdateWarning": "User updated, but the role could not be changed",
+      "updateErrorTitle": "Update error",
+      "userAndRoleCreated": "User and role created successfully",
+      "userCreatedRoleError": "User created, but there was an error assigning the role",
+      "userCreated": "User created successfully",
+      "statusUpdated": "Status updated successfully",
+      "statusErrorTitle": "Error changing status",
+      "userDeleted": "User deleted successfully",
+      "deleteErrorTitle": "Error deleting",
+      "noCompanyTitle": "Company not found",
+      "noCompanyMessage": "Could not determine the current user's company. Contact your administrator.",
+      "success": "Success",
+      "warning": "Warning"
+    }
+  },
+  "user_verification": {
+    "header": {
+      "title": "User Verification",
+      "description": "Review and approve identity verifications (ID card and photograph)"
+    },
+    "summary_cards": {
+      "pending": {
+        "label": "Pending",
+        "value": "4",
+        "subtitle": "Require review"
+      },
+      "approved": {
+        "label": "Approved",
+        "value": "1",
+        "subtitle": "This month"
+      },
+      "rejected": {
+        "label": "Rejected",
+        "value": "1",
+        "subtitle": "This month"
+      },
+      "unverified_users": {
+        "label": "Unverified Users",
+        "value": "2",
+        "subtitle": "This month"
+      }
+    },
+    "filters": {
+      "search_bar": {
+        "label": "Searches",
+        "placeholder": "Search by user or ID..."
+      },
+      "dropdowns": {
+        "status": {
+          "label": "Status",
+          "value": "All"
+        },
+        "date": {
+          "label": "Date",
+          "value": "All"
+        }
+      }
+    },
+    "table": {
+      "headers": {
+        "user": "USER",
+        "id_card": "ID NUMBER",
+        "date": "DATE",
+        "status": "STATUS",
+        "actions": "Actions"
+      }
+    },
+    "detail": {
+      "title": "Verification Details",
+      "close": "Close",
+      "requestDate": "Request date:",
+      "tabIdCard": "ID Card",
+      "tabPhoto": "Photograph",
+      "userIdCard": "User ID Card",
+      "ocrExtracted": "Extracted OCR",
+      "ocrNumber": "Number:",
+      "ocrName": "Name:",
+      "ocrBirth": "Birthdate:",
+      "ocrBirthPlace": "Place of birth:",
+      "ocrIssue": "Issue Date:",
+      "ocrExpiry": "Expiration Date:",
+      "biometricComparison": "Biometric Comparison",
+      "photoIdCard": "ID Card Photo",
+      "photoSelfie": "Selfie",
+      "verifiedSuccess": "The ID card was successfully verified",
+      "matchScore": "Data match: 100%",
+      "reject": "Reject",
+      "requestNew": "Request new",
+      "approve": "Approve"
+    },
+    "statusPending": "Pending",
+    "statusApproved": "Approved",
+    "statusRejected": "Rejected",
+    "statusUnverified": "Unverified"
+  }
+}

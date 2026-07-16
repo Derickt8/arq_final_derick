@@ -1,0 +1,151 @@
+<div class="h-[calc(100vh-80px)] w-full flex flex-col lg:flex-row bg-white dark:bg-zinc-950 text-gray-900 dark:text-gray-100 overflow-hidden">
+
+    <!-- PANEL DE FORMULARIO (Izquierda) -->
+    <div class="w-full lg:w-[500px] xl:w-[550px] h-full flex flex-col bg-white dark:bg-zinc-950 border-r border-gray-100 dark:border-zinc-800 z-10 shadow-xl">
+
+        <!-- Cabecera -->
+        <div class="p-6 sm:p-8 border-b border-gray-100 dark:border-zinc-800 bg-white dark:bg-zinc-950">
+            <h2 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">Registro de Entrega</h2>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Selecciona un cliente para autocompletar su dirección o ingresa una nueva.</p>
+        </div>
+
+        <!-- Formulario con Scroll -->
+        <form id="registroEntregaForm" [formGroup]="form" (ngSubmit)="onSubmit()" class="flex-1 overflow-y-auto p-6 sm:p-8 space-y-6">
+
+            <!-- Usuario asignado -->
+            <div class="space-y-2">
+                <label class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Cliente (Usuario) *</label>
+                <div class="relative rounded-2xl shadow-sm border border-gray-200 dark:border-zinc-800 focus-within:ring-2 focus-within:ring-blue-500 overflow-hidden bg-gray-50 dark:bg-zinc-900 transition-all group">
+                    <select formControlName="idUser" class="w-full px-4 py-3.5 pr-10 bg-transparent text-sm border-0 focus:ring-0 outline-none cursor-pointer text-gray-800 dark:text-gray-200 appearance-none">
+                        <option value="" disabled>{{ loadingUsers() ? 'Cargando clientes...' : 'Seleccione un cliente' }}</option>
+                        <option *ngFor="let user of users()" [value]="user.id">{{ user.nombre }}</option>
+                    </select>
+                    <!-- Flecha personalizada animada -->
+                    <div class="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none">
+                        <mat-icon [svgIcon]="'chevron-down'" class="icon-size-5 text-gray-400 transition-transform duration-200 group-focus-within:rotate-180"></mat-icon>
+                    </div>
+                </div>
+                <div *ngIf="form.controls['idUser'].touched && form.controls['idUser'].invalid" class="text-xs text-red-500 font-medium mt-1">Debe seleccionar un cliente</div>
+            </div>
+
+            <!-- Selector de Direcciones (Aparece cuando hay cliente seleccionado) -->
+            <div class="space-y-2 pt-2 address-dropdown-container" *ngIf="form.get('idUser')?.value">
+                <label class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Dirección de Entrega</label>
+                <div class="relative w-full">
+                    <!-- Dropdown Trigger -->
+                    <div (click)="AddressDropDownMenu()" class="relative flex items-center justify-between rounded-2xl shadow-sm border border-gray-200 dark:border-zinc-800 bg-gray-50 dark:bg-zinc-900 px-4 py-3.5 cursor-pointer transition-all hover:bg-gray-100 dark:hover:bg-zinc-800">
+                        <div class="flex items-center gap-3">
+                           <mat-icon [svgIcon]="getSelectedAddressDisplay().icon" class="icon-size-5" [ngClass]="getSelectedAddressDisplay().color"></mat-icon>
+                           <div class="flex flex-col">
+                               <span *ngIf="getSelectedAddressDisplay().subtitle" class="text-[10px] font-bold uppercase tracking-wider text-gray-500">{{ getSelectedAddressDisplay().subtitle }}</span>
+                               <span class="text-sm text-gray-800 dark:text-gray-200 font-medium leading-none mt-0.5">{{ getSelectedAddressDisplay().title }}</span>
+                           </div>
+                        </div>
+                        <mat-icon [svgIcon]="'chevron-down'" class="icon-size-5 text-gray-400 transition-transform" [class.rotate-180]="isAddressDropdownOpen()"></mat-icon>
+                    </div>
+
+                    <!-- Dropdown Menu -->
+                    <div *ngIf="isAddressDropdownOpen()" class="absolute z-[1050] w-full mt-2 bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-2xl shadow-xl overflow-hidden py-2 animate-in fade-in slide-in-from-top-2 duration-200">
+                        <div (click)="selectAddressOption('NEW')" class="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-zinc-800 transition-colors">
+                            <mat-icon [svgIcon]="'plus'" class="icon-size-5 text-blue-500"></mat-icon>
+                            <span class="text-sm font-semibold text-gray-800 dark:text-gray-200">Ingresar nueva ubicación en el mapa</span>
+                        </div>
+                        <div *ngFor="let addr of userAddresses()" (click)="selectAddressOption(addr.id)" class="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-zinc-800 transition-colors border-t border-gray-100 dark:border-zinc-800/50">
+                            <mat-icon [svgIcon]="addr.isDefault ? 'star' : 'map-pin'" [class]="addr.isDefault ? 'icon-size-5 text-amber-500' : 'icon-size-5 text-gray-400'"></mat-icon>
+                            <div class="flex flex-col">
+                                <span class="text-[10px] font-bold uppercase tracking-wider" [class]="addr.isDefault ? 'text-amber-600 dark:text-amber-500' : 'text-gray-500'">
+                                    {{ addr.isDefault ? 'Principal' : 'Secundaria' }}
+                                </span>
+                                <span class="text-sm font-medium text-gray-800 dark:text-gray-200 leading-none mt-0.5">{{ addr.addressAs || addr.locality || 'Dirección Guardada' }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dirección principal -->
+            <div class="space-y-2 pt-2">
+                <label class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Dirección Exacta *</label>
+                <div class="relative rounded-2xl shadow-sm border border-gray-200 dark:border-zinc-800 focus-within:ring-2 focus-within:ring-blue-500 overflow-hidden bg-gray-50 dark:bg-zinc-900 transition-all">
+                    <textarea formControlName="address" rows="2" placeholder="Haz clic en el mapa o escribe aquí..." class="w-full px-4 py-3 bg-transparent text-sm border-0 focus:ring-0 outline-none resize-none text-gray-800 dark:text-gray-200"></textarea>
+                </div>
+                <div *ngIf="form.controls['address'].touched && form.controls['address'].invalid" class="text-xs text-red-500 font-medium mt-1">La dirección es obligatoria</div>
+            </div>
+
+            <!-- Referencia adicional -->
+            <div class="space-y-2">
+                <label class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Referencia / Indicaciones</label>
+                <div class="relative rounded-2xl shadow-sm border border-gray-200 dark:border-zinc-800 focus-within:ring-2 focus-within:ring-blue-500 overflow-hidden bg-gray-50 dark:bg-zinc-900 transition-all">
+                    <input type="text" formControlName="landmark" placeholder="Ej: Casa azul frente al parque" class="w-full px-4 py-3.5 bg-transparent text-sm border-0 focus:ring-0 outline-none text-gray-800 dark:text-gray-200" />
+                </div>
+            </div>
+
+            <!-- Alias de la dirección y tipo -->
+            <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-2">
+                    <label class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Alias (Ej: Casa)</label>
+                    <div class="relative rounded-2xl shadow-sm border border-gray-200 dark:border-zinc-800 focus-within:ring-2 focus-within:ring-blue-500 overflow-hidden bg-gray-50 dark:bg-zinc-900 transition-all">
+                        <input type="text" formControlName="addressAs" placeholder="Casa, Oficina..." class="w-full px-4 py-3.5 bg-transparent text-sm border-0 focus:ring-0 outline-none text-gray-800 dark:text-gray-200" />
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <label class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Localidad</label>
+                    <div class="relative rounded-2xl shadow-sm border border-gray-200 dark:border-zinc-800 focus-within:ring-2 focus-within:ring-blue-500 overflow-hidden bg-gray-50 dark:bg-zinc-900 transition-all">
+                        <input type="text" formControlName="locality" placeholder="Sector / Ciudad" class="w-full px-4 py-3.5 bg-transparent text-sm border-0 focus:ring-0 outline-none text-gray-800 dark:text-gray-200" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Switch: Establecer como principal -->
+            <div class="space-y-2 pt-2">
+                <label class="flex items-center gap-3 cursor-pointer p-4 rounded-2xl border border-gray-200 dark:border-zinc-800 bg-gray-50 dark:bg-zinc-900 transition-all hover:bg-gray-100 dark:hover:bg-zinc-800"
+                       [class.opacity-60]="form.get('selectedAddressId')?.value !== 'NEW' && form.get('isDefault')?.value"
+                       [title]="(form.get('selectedAddressId')?.value !== 'NEW' && form.get('isDefault')?.value) ? 'Esta ya es la dirección principal' : ''">
+                    <input type="checkbox" formControlName="isDefault" class="w-5 h-5 text-amber-500 bg-white border-gray-300 rounded focus:ring-amber-500 dark:focus:ring-amber-600 dark:ring-offset-zinc-900 focus:ring-2 dark:bg-zinc-800 dark:border-zinc-700 cursor-pointer">
+                    <div class="flex items-center gap-2">
+                        <mat-icon [svgIcon]="'star'" class="icon-size-5 text-amber-500"></mat-icon>
+                        <span class="text-sm font-bold text-gray-800 dark:text-gray-200">
+                            {{ form.get('selectedAddressId')?.value === 'NEW' ? 'Guardar como dirección principal' : 'Actualizar como dirección principal' }}
+                        </span>
+                    </div>
+                </label>
+            </div>
+
+        </form>
+
+        <!-- Botón de Enviar (Footer del panel izquierdo) -->
+        <div class="p-6 sm:p-8 border-t border-gray-100 dark:border-zinc-800 bg-gray-50/50 dark:bg-zinc-900/30">
+            <button type="submit" form="registroEntregaForm" [disabled]="form.invalid || isSaving()" class="w-full py-4 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-base font-bold shadow-lg shadow-blue-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2">
+                <mat-icon [svgIcon]="form.get('selectedAddressId')?.value === 'NEW' ? 'check' : 'save'" class="icon-size-5"></mat-icon>
+                {{ form.get('selectedAddressId')?.value === 'NEW' ? 'Registrar Nueva Dirección' : 'Actualizar Dirección' }}
+            </button>
+        </div>
+    </div>
+
+    <!-- PANEL DE MAPA (Derecha) -->
+    <div class="relative flex-1 h-[50vh] lg:h-full bg-zinc-100 dark:bg-zinc-900 overflow-hidden">
+
+        <app-map-custom
+                [latitude]="lat()"
+                [longitude]="lng()"
+                [draggableMarker]="true"
+                [allowClickToMoveMarker]="true"
+                [mapHeight]="'100%'"
+                (coordinatesChange)="onCoordinatesChange($event)">
+        </app-map-custom>
+
+        <!-- Buscador de Direcciones en el Mapa -->
+        <div class="absolute top-6 left-6 right-6 md:right-auto md:w-[400px] z-[1010]">
+            <app-address-autocomplete (addressSelected)="onAddressSelected($event)"></app-address-autocomplete>
+        </div>
+
+        <!-- Pistas de Interacción Flotantes -->
+        <div class="absolute bottom-8 right-8 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md px-5 py-3 rounded-2xl shadow-xl border border-gray-200 dark:border-zinc-800 flex items-center gap-3 pointer-events-none select-none z-[1001]">
+            <mat-icon [svgIcon]="'map-pin'" class="icon-size-5 text-blue-500"></mat-icon>
+            <div class="flex flex-col">
+                <span class="text-xs font-bold text-gray-900 dark:text-gray-100">Ubicación Actual</span>
+                <span class="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5 max-w-[200px] truncate">{{ currentSearchAddress() }}</span>
+            </div>
+        </div>
+    </div>
+</div>

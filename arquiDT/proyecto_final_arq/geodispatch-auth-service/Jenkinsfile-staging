@@ -1,0 +1,84 @@
+pipeline {
+  agent any
+  tools {
+    nodejs 'node 22'
+  }
+  stages {
+    stage('📥 Checkout Repository') {
+      steps {
+        checkout scm
+      }
+    }
+
+    stage('📦 Install Dependencies') {
+      steps {
+        sh 'npm install'
+      }
+    }
+
+    stage('🧪 Run Tests (blocking)') {
+                steps {
+                    script {
+                        // Envuelve el bloque de eco dentro de ansiColor para que Jenkins
+                        // interprete los códigos de color ANSI.
+                        ansiColor('xterm') {
+                            echo '🚀 Running tests...'
+
+                            // NOTA: Para detener el pipeline en caso de fallo, es crucial
+                            // que el comando 'sh' esté dentro de 'script' para usar 'error()',
+                            // o que no tenga 'returnStatus: true' si se ejecuta directamente
+                            // en 'steps', como en el ejemplo anterior de solución.
+
+                            def exitCode = sh(script: 'npm run test:staging', returnStatus: true)
+
+                            if (exitCode != 0) {
+                                // Código ANSI para color rojo: \033[31m
+                                // Código ANSI para resetear el color: \033[0m
+                                echo "\033[31m❌ Tests fallaron con exit code ${exitCode}\033[0m"
+                                // Marca como fallo y detiene el pipeline
+                                error("Deteniendo pipeline porque los tests fallaron")
+                            } else {
+                                // Código ANSI para color verde: \033[32m
+                                echo "\033[32m✅ Tests pasaron correctamente\033[0m"
+                            }
+                        }
+                    }
+                }
+            }
+
+    stage('🧹 Clean Docker Resources') {
+      when {
+        expression { currentBuild.result == null || currentBuild.result == 'SUCCESS' }
+      }
+      steps {
+        echo '🧽 Cleaning Docker resources...'
+        sh '''
+          docker stop service-css-staging-container || echo "Container not found or already stopped."
+          docker rm service-css-staging-container || echo "Container not found or already removed."
+          docker system prune -f || echo "Nothing to prune."
+          docker image rm service-css-staging-image:local || echo "Image not found: local."
+          docker image rm service-css-staging-image:latest || echo "Image not found: latest."
+        '''
+      }
+    }
+
+    stage('🏗️ Build and Deploy') {
+      when {
+        expression { currentBuild.result == null || currentBuild.result == 'SUCCESS' }
+      }
+      steps {
+        echo '🔨 Building and deploying Docker container...'
+        sh 'docker compose -f docker-compose-staging.yml up -d --build'
+      }
+    }
+  }
+
+  post {
+    success {
+      echo '🎉 Pipeline completed successfully.'
+    }
+    failure {
+      echo '🛑 Pipeline marcado como fallido.'
+    }
+  }
+}

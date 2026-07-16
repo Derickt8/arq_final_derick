@@ -1,0 +1,193 @@
+<div class="p-6 bg-white dark:bg-zinc-900 rounded-3xl max-w-lg w-full flex flex-col gap-6 relative max-h-[85vh] overflow-y-auto overflow-x-hidden">
+  
+  <!-- Header -->
+  <div class="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-zinc-800">
+    <div>
+      <h3 class="text-xl font-bold text-gray-900 dark:text-gray-100">
+        Editar Producto
+      </h3>
+      <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+        SKU: <span class="font-semibold select-all text-gray-700 dark:text-gray-300">{{ data?.sku }}</span>
+      </p>
+    </div>
+    <button (click)="onCancel()" class="text-gray-400 hover:text-gray-650 dark:hover:text-gray-250 transition-colors focus:outline-none">
+      <svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Formulario -->
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="flex flex-col gap-5">
+    
+    <!-- Campo Nombre -->
+    <div class="flex flex-col gap-1.5">
+      <label class="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">Nombre del Producto</label>
+      <input 
+        type="text" 
+        formControlName="name" 
+        class="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-zinc-800 bg-gray-50 dark:bg-zinc-950 text-gray-950 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all text-sm font-medium"
+        placeholder="Ej. Aspersor Giratorio Premium"
+      >
+      <span *ngIf="form.get('name')?.touched && form.get('name')?.invalid" class="text-xs text-red-500 font-semibold">El nombre es requerido</span>
+    </div>
+
+    <!-- Campo Precio -->
+    <div class="flex flex-col gap-1.5">
+      <label class="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">Precio (USD)</label>
+      <div class="relative flex items-center">
+        <span class="absolute left-4 text-gray-400 dark:text-gray-500 text-sm font-semibold">$</span>
+        <input 
+          type="number" 
+          step="0.01"
+          formControlName="price" 
+          class="w-full pl-8 pr-4 py-3 rounded-2xl border border-gray-200 dark:border-zinc-800 bg-gray-50 dark:bg-zinc-955 text-gray-955 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all text-sm font-medium"
+          placeholder="0.00"
+        >
+      </div>
+      <span *ngIf="form.get('price')?.touched && form.get('price')?.invalid" class="text-xs text-red-500 font-semibold">Ingrese un precio válido</span>
+    </div>
+
+    <!-- Fila Imagen: Carga e Interacción -->
+    <div class="flex flex-col gap-1.5">
+      <label class="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">Imagen del Producto</label>
+      
+      <!-- Zona Drop / Drag / Click -->
+      <div *ngIf="!imageUrl" 
+           (click)="fileInput.click()"
+           (dragover)="onDragOver($event)"
+           (dragleave)="onDragLeave($event)"
+           (drop)="onDrop($event)"
+           [class.border-blue-500]="isDragging"
+           [class.bg-blue-50/20]="isDragging"
+           class="border-2 border-dashed border-gray-200 dark:border-zinc-800 rounded-2xl p-5 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-gray-50 dark:hover:bg-zinc-850/20 transition-all duration-200 group text-center min-h-[110px]"
+      >
+        <!-- Custom Inline Upload Icon -->
+        <svg class="w-8 h-8 text-gray-400 dark:text-zinc-500 group-hover:scale-105 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <div>
+          <span class="text-xs font-bold text-gray-700 dark:text-zinc-300">Arrastra una imagen aquí</span>
+          <span class="text-xs text-gray-400 dark:text-zinc-500"> o haz clic para buscar</span>
+        </div>
+        <span class="text-[9px] text-gray-400 dark:text-zinc-500 uppercase tracking-wider">Formatos recomendados: PNG, JPG</span>
+      </div>
+
+      <!-- Preview Mode -->
+      <div *ngIf="imageUrl" 
+           class="relative w-full h-32 rounded-2xl overflow-hidden border border-gray-200 dark:border-zinc-800 bg-gray-50 dark:bg-zinc-950 flex items-center justify-center group"
+      >
+        <img [src]="imageUrl" class="w-full h-full object-contain">
+        <!-- Floating overlay actions -->
+        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-150 flex items-center justify-center gap-3">
+          <button type="button" 
+                  (click)="fileInput.click()" 
+                  class="p-2 bg-white hover:bg-gray-100 text-gray-900 rounded-xl shadow transition-all active:scale-95"
+                  title="Cambiar imagen"
+          >
+            <svg class="w-4 h-4 text-gray-900" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+            </svg>
+          </button>
+          <button type="button" 
+                  (click)="removeImage()" 
+                  class="p-2 bg-red-600 hover:bg-red-700 text-white rounded-xl shadow transition-all active:scale-95"
+                  title="Eliminar imagen"
+          >
+            <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Hidden File Input -->
+      <input 
+        #fileInput 
+        type="file" 
+        accept="image/*" 
+        (change)="onFileSelected($event)" 
+        class="hidden"
+      >
+    </div>
+
+    <!-- Campo Unidades en Stock (Slider + Number) -->
+    <div class="flex flex-col gap-2.5">
+      <label class="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">Unidades en Stock</label>
+      <div class="flex items-center gap-4">
+        <!-- Range Slider -->
+        <input 
+          type="range" 
+          min="0" 
+          max="250" 
+          [value]="stockCount"
+          (input)="onSliderChange($event)"
+          class="flex-1 h-2 bg-gray-100 dark:bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-blue-600 focus:outline-none"
+        >
+        <!-- Number Input -->
+        <input 
+          type="number" 
+          formControlName="stockCount" 
+          min="0"
+          class="w-20 px-3 py-2 text-center rounded-xl border border-gray-200 dark:border-zinc-800 bg-gray-50 dark:bg-zinc-950 text-gray-950 dark:text-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-bold"
+        >
+      </div>
+      <span *ngIf="form.get('stockCount')?.touched && form.get('stockCount')?.invalid" class="text-xs text-red-500 font-semibold">Ingrese unidades válidas</span>
+    </div>
+
+    <!-- Vista Previa de Stock Reactiva -->
+    <div class="p-4 bg-gray-50 dark:bg-zinc-850/30 rounded-2xl border border-gray-100/80 dark:border-zinc-800/80 flex flex-col gap-3">
+      <span class="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 dark:text-gray-500">Vista Previa de Nivel de Stock</span>
+      
+      <!-- Progress Bar and percentage -->
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between text-xs font-semibold">
+          <div class="flex items-center gap-2">
+            <span class="text-gray-900 dark:text-zinc-150 font-bold">{{ stockCount }} unidades</span>
+            <span class="text-gray-400 dark:text-zinc-500 font-medium">({{ stockLevel }}%)</span>
+          </div>
+          <!-- Status pill badge -->
+          <div class="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold select-none transition-colors duration-300"
+               [ngClass]="{
+                 'bg-blue-50 text-blue-700 dark:bg-blue-950/20 dark:text-blue-300': stockStatus === 'Óptimo' || stockStatus === 'Excedente',
+                 'bg-red-50 text-red-700 dark:bg-red-950/20 dark:text-red-300': stockStatus === 'Crítico',
+                 'bg-orange-50 text-orange-700 dark:bg-orange-950/20 dark:text-orange-300': stockStatus === 'Bajo'
+               }">
+            <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+            {{ stockStatus | uppercase }}
+          </div>
+        </div>
+        
+        <!-- Animated progress bar container -->
+        <div class="w-full bg-gray-200 dark:bg-zinc-800 rounded-full h-2 overflow-hidden">
+          <div 
+            [style.width.%]="stockLevel"
+            [ngClass]="{
+              'bg-[#007AFF]': stockStatus === 'Óptimo' || stockStatus === 'Excedente',
+              'bg-red-500': stockStatus === 'Crítico',
+              'bg-orange-500': stockStatus === 'Bajo'
+            }"
+            class="h-full rounded-full transition-all duration-300 ease-out"
+          ></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Botones de Acción -->
+    <div class="flex gap-4 mt-4 justify-end">
+      <button 
+        type="button" 
+        (click)="onCancel()"
+        class="px-5 py-3 rounded-2xl border border-gray-200 dark:border-zinc-800 text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-zinc-800/50 active:scale-[0.98] transition-all duration-200 focus:outline-none"
+      >
+        Cancelar
+      </button>
+      <button 
+        type="submit"
+        class="px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-sm font-semibold shadow-lg shadow-blue-500/10 hover:shadow-blue-500/25 transition-all duration-200 focus:outline-none"
+      >
+        Guardar Cambios
+      </button>
+    </div>
+  </form>
+</div>
