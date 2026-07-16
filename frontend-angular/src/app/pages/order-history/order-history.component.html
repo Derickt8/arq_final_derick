@@ -1,0 +1,49 @@
+<div class="history-container">
+  <div class="header">
+    <div>
+      <h2>Historial de Despachos</h2>
+      <p style="margin: 4px 0 0 0; color: #64748b; font-size: 14px;">Comprobación de la comunicación reactiva entre Orders Service y Dispatch Service mediante RabbitMQ.</p>
+    </div>
+    <button class="refresh-btn" (click)="loadData()" style="display: flex; align-items: center; gap: 8px;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"></path><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+      Actualizar Datos
+    </button>
+  </div>
+
+  <div *ngIf="isLoading" class="loader-container">
+    <div class="loader"></div>
+  </div>
+
+  <div *ngIf="!isLoading && orders.length === 0" class="empty-state">
+    <p>No hay órdenes registradas en el sistema todavía.</p>
+  </div>
+
+  <div *ngIf="!isLoading && orders.length > 0" class="table-container">
+    <table class="modern-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Cliente</th>
+          <th>Dirección de Destino</th>
+          <th>Estado (Orders Service)</th>
+          <th>Estado (Dispatch Service / RabbitMQ)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let order of orders">
+          <td>#{{ order.id }}</td>
+          <td><strong>{{ order.customer }}</strong></td>
+          <td>{{ order.destination }}</td>
+          <td>
+            <span class="badge badge-created">Registrado</span>
+          </td>
+          <td>
+            <span class="badge" [ngClass]="isDispatched(order.id) ? 'badge-dispatched' : 'badge-pending'">
+              {{ isDispatched(order.id) ? 'Despachado' : 'Procesando...' }}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,4 +1,4 @@
-﻿# Node.js
+# Node.js
 **/node_modules/
 **/npm-debug.log*
 **/yarn-debug.log*
@@ -34,3 +34,12 @@ ehthumbs.db
 **/.env.staging
 **/.env.testing.*
 **/.env
+# Temporary diagrams and docx generator scripts
+temp_diagrams/
+test.png
+*.png
+temp_*.png
+generate_docs.py
+debug_mermaid.py
+test_all.py
+.gitignore.bak

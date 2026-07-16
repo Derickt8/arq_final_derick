@@ -1,0 +1,47 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "GeoDispatch API",
+    "version": "1.0.0",
+    "description": "Documentación centralizada del sistema GeoDispatch"
+  },
+  "servers": [ { "url": "http://localhost:3000" } ],
+  "paths": {
+    "/api/users": {
+      "get": {
+        "summary": "Obtener todos los clientes (usuarios)",
+        "responses": { "200": { "description": "Lista de usuarios con direcciones predeterminadas" } }
+      }
+    },
+    "/api/orders": {
+      "get": {
+        "summary": "Obtener todas las órdenes",
+        "responses": { "200": { "description": "Lista de órdenes" } }
+      },
+      "post": {
+        "summary": "Crear una nueva orden logística",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "customer": { "type": "string" },
+                  "destination": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Orden creada y encolada" } }
+      }
+    },
+    "/api/dispatch": {
+      "get": {
+        "summary": "Obtener historial de despachos procesados",
+        "responses": { "200": { "description": "Lista de despachos" } }
+      }
+    }
+  }
+}

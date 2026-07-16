@@ -1,0 +1,104 @@
+<div class="layout">
+  <!-- Left Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand" style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2" ry="2"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+        <h1 style="margin: 0; font-size: 22px; font-weight: 800; color: #0f172a;">Registro de Entrega</h1>
+      </div>
+      <p>Selecciona un cliente para autocompletar su dirección o ingresa una nueva en el mapa.</p>
+    </div>
+
+    <div class="sidebar-content">
+      <!-- Cliente -->
+      <div class="form-group">
+        <label>CLIENTE (USUARIO) *</label>
+        <div class="input-with-icon" style="position: relative;">
+          <input type="text" [(ngModel)]="customer" (input)="filterUsers()" (focus)="filterUsers()" placeholder="Busca o escribe un cliente..." autocomplete="off" />
+          <button class="clear-btn" *ngIf="customer" (click)="customer = ''; filteredUsers = []">✕</button>
+          
+          <!-- Dropdown Usuarios -->
+          <div class="suggestions-dropdown" *ngIf="filteredUsers.length > 0" style="top: 100%; position: absolute; width: 100%; z-index: 2000; margin-top: 8px;">
+            <div class="suggestion-item" *ngFor="let u of filteredUsers" (click)="selectUser(u)">
+              <div class="suggestion-icon" style="background: #e0f2fe; color: #0284c7; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              </div>
+              <div class="suggestion-text">
+                <strong>{{ u.name }}</strong>
+                <span>{{ u.address }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dirección Seleccionada (Read only / Display) -->
+      <div class="form-group">
+        <label>DIRECCIÓN DE ENTREGA *</label>
+        <div class="selected-address-card" [class.empty]="!destination">
+          <div class="icon" style="display: flex; align-items: center;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          </div>
+          <div class="details">
+            <span class="label">PRINCIPAL</span>
+            <span class="value">{{ destination || 'Aún no se ha seleccionado una ubicación en el mapa' }}</span>
+          </div>
+        </div>
+        <button class="add-address-btn" (click)="focusSearch()">
+          <span class="plus">+</span> Ingresar nueva ubicación en el mapa
+        </button>
+      </div>
+
+      <!-- Referencia -->
+      <div class="form-group">
+        <label>REFERENCIA / INDICACIONES</label>
+        <textarea [(ngModel)]="reference" placeholder="Ej: Dejar en portería..." rows="3"></textarea>
+      </div>
+      
+      <div *ngIf="message" class="message-box" [ngClass]="message.includes('Error') ? 'message-error' : 'message-success'">
+        {{ message }}
+      </div>
+    </div>
+
+    <!-- Sticky Bottom Bar -->
+    <div class="sidebar-footer">
+      <button class="delete-btn" (click)="clearAll()" title="Limpiar todo" style="display: flex; align-items: center; justify-content: center; padding: 12px 16px;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+      </button>
+      <button class="primary-btn" (click)="createOrder()" [disabled]="isLoading || !customer || !destination" style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+        <span *ngIf="!isLoading" style="display: flex; align-items: center; gap: 8px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+          Actualizar Dirección y Generar Orden
+        </span>
+        <span *ngIf="isLoading" class="loader"></span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Right Map Area -->
+  <main class="map-area">
+    <div id="map" class="map-container"></div>
+    
+    <!-- Floating Search Bar inside Map -->
+    <div class="floating-search">
+      <div class="search-input-wrapper">
+        <span class="search-icon">🔍</span>
+        <input #searchInput type="text" (input)="onSearchInput($event)" placeholder="Buscar dirección en el mapa (ej: La Carolina, Quito)..." autocomplete="off" />
+        <span class="loader-small" *ngIf="isSearching"></span>
+      </div>
+      
+      <!-- Dropdown -->
+      <div class="suggestions-dropdown" *ngIf="searchResults.length > 0">
+        <div class="suggestion-item" *ngFor="let result of searchResults" (click)="selectLocation(result)">
+          <div class="suggestion-icon" style="width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #f1f5f9;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          </div>
+          <div class="suggestion-text">
+            <strong>{{ result.display_name.split(',')[0] }}</strong>
+            <span>{{ result.display_name }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
